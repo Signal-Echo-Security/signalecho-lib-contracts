@@ -9,3 +9,7 @@ yarn test
 ```
 
 Public release packaging is covered by the [delivery specification](https://github.com/Signal-Echo-Security/hub-signalecho).
+
+## License
+
+Signal Echo source code is licensed under [Apache-2.0](./LICENSE). Third-party components and assets retain their applicable terms.
