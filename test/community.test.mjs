@@ -20,3 +20,28 @@ test("rejects common contact identifiers and malformed submissions", () => {
   assert.throws(() => parseCommunitySubmission({ id, kind: "wrong", summary }), CustomException);
   assert.throws(() => parsePublishedAlerts([{ id, kind, summary }]), CustomException);
 });
+
+test("enforces object shape, UUID version and normalized length limits", () => {
+  const valid = { id, kind, summary };
+  for (const bad of [null, 42, {}, { ...valid, id: "invalid" }, { ...valid, summary: false },
+    { ...valid, summary: "a".repeat(19) }, { ...valid, summary: "a".repeat(501) }]) {
+    assert.throws(() => parseCommunitySubmission(bad), {
+      name: "CustomException", message: "community.invalid",
+    });
+  }
+  for (const length of [20, 500]) {
+    const text = "a".repeat(length);
+    assert.equal(parseCommunitySubmission({ ...valid, summary: text }).summary, text);
+  }
+  assert.deepEqual(parseCommunitySubmission({
+    id: id.toUpperCase(), kind, summary: "  Ａ delivery\nnotice asked for a second delivery fee. ",
+  }), valid);
+});
+
+test("accepts at most fifty valid alerts and rejects invalid timestamps", () => {
+  const alert = { id, kind, summary, publishedAt: "2026-11-23T11:00:00.000Z" };
+  assert.equal(parsePublishedAlerts(Array(50).fill(alert)).length, 50);
+  for (const bad of [null, {}, Array(51).fill(alert), [{ ...alert, publishedAt: "unknown" }]]) {
+    assert.throws(() => parsePublishedAlerts(bad), CustomException);
+  }
+});

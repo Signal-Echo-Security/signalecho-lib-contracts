@@ -10,6 +10,7 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
+    "test:coverage": "tsc -p tsconfig.json --sourceMap && c8 node --test test/*.test.mjs",
     "test": "node --test test/*.test.mjs"
   },
   "exports": {
@@ -20,6 +21,7 @@
     "dist"
   ],
   "devDependencies": {
+    "c8": "12.0.0",
     "typescript": "5.9.3"
   }
 }
